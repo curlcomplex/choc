@@ -64068,6 +64068,12 @@ struct QuickJSContext  : public Context::Pimpl
     void createContext()
     {
         runtime = JS_NewRuntime();
+        // CURLOP vendor patch (s313): bump max stack from QuickJS default
+        // (256 KB) so deeply-nested script corpus (e.g. [[[([(...)])]]])
+        // doesn't trip stack-overflow in the parser's recursive descent.
+        // 0 = unlimited, which matches V8 behaviour for CURLOP's use case
+        // (context is short-lived per compile).
+        JS_SetMaxStackSize (runtime, 0);
         context = JS_NewContext (runtime);
         CHOC_ASSERT (context != nullptr);
         JS_SetContextOpaque (context, this);
